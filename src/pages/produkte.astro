@@ -1,0 +1,105 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ProductCard from "../components/ProductCard.astro";
+import { products, brands, categories } from "../data/products";
+
+const url = new URL(Astro.request.url);
+const brandFilter = url.searchParams.get("brand");
+const catFilter = url.searchParams.get("cat");
+const searchQuery = url.searchParams.get("q");
+
+let filtered = [...products];
+let pageTitle = "Alle Produkte";
+
+if (brandFilter) {
+  const brand = brands.find(b => b.slug === brandFilter);
+  if (brand) {
+    filtered = filtered.filter(p => p.brand === brand.name);
+    pageTitle = brand.name;
+  }
+}
+
+if (catFilter) {
+  const catMap: Record<string, string[]> = {
+    "e-zigaretten": ["Disposable", "Pod Device"],
+    "einweg": ["Disposable"],
+    "pods": ["Pod Device", "Prefilled Pods"],
+    "liquids": ["E-Liquid"],
+  };
+  const formats = catMap[catFilter];
+  if (formats) {
+    filtered = filtered.filter(p => formats.includes(p.format));
+    const cat = categories.find(c => c.slug === catFilter || c.name.toLowerCase().includes(catFilter));
+    if (cat) pageTitle = cat.name;
+  }
+}
+
+if (searchQuery) {
+  const q = searchQuery.toLowerCase();
+  filtered = filtered.filter(p =>
+    p.displayName.toLowerCase().includes(q) ||
+    p.brand.toLowerCase().includes(q) ||
+    p.flavour.toLowerCase().includes(q) ||
+    p.description.toLowerCase().includes(q)
+  );
+  pageTitle = `Suche: "${searchQuery}"`;
+}
+---
+
+<Layout title={`${pageTitle} | VapeGlobe`}>
+  <div class="container-large products-page">
+    <div class="products-header">
+      <h1>{pageTitle}</h1>
+      <span class="result-count">{filtered.length} Produkte</span>
+    </div>
+
+    <div class="products-filters">
+      <div class="filter-group">
+        <a href="/produkte" class:list={["filter-btn", { active: !brandFilter && !catFilter }]}>Alle</a>
+        {brands.map(brand => (
+          <a href={`/produkte?brand=${brand.slug}`} class:list={["filter-btn", { active: brandFilter === brand.slug }]}>{brand.name}</a>
+        ))}
+      </div>
+      <div class="filter-group">
+        <a href="/produkte?cat=einweg" class:list={["filter-btn filter-cat", { active: catFilter === "einweg" }]}>Einweg</a>
+        <a href="/produkte?cat=pods" class:list={["filter-btn filter-cat", { active: catFilter === "pods" }]}>Pods</a>
+        <a href="/produkte?cat=liquids" class:list={["filter-btn filter-cat", { active: catFilter === "liquids" }]}>Liquids</a>
+      </div>
+    </div>
+
+    {filtered.length > 0 ? (
+      <div class="product-grid">
+        {filtered.map((product) => (
+          <ProductCard product={product} />
+        ))}
+      </div>
+    ) : (
+      <div class="no-results">
+        <p>Keine Produkte gefunden.</p>
+        <a href="/produkte" class="back-link">Alle Produkte anzeigen</a>
+      </div>
+    )}
+  </div>
+</Layout>
+
+<style>
+.products-page{padding:32px 16px 64px}
+.products-header{display:flex;align-items:baseline;gap:12px;margin-bottom:24px}
+.products-header h1{font-size:28px;font-weight:700;color:var(--neutral-black)}
+.result-count{font-size:14px;color:var(--neutral-superheavy)}
+.products-filters{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px}
+.filter-group{display:flex;flex-wrap:wrap;gap:8px}
+.filter-btn{display:inline-block;padding:8px 16px;border:1px solid var(--neutral-semi);border-radius:var(--radius-xl);font-size:13px;font-weight:600;color:var(--neutral-superheavy);background:#fff;transition:all .15s}
+.filter-btn:hover{border-color:var(--primary-normal);color:var(--primary-normal)}
+.filter-btn.active{background:var(--primary-semi);color:#fff;border-color:var(--primary-semi)}
+.product-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.no-results{text-align:center;padding:64px 0}
+.no-results p{font-size:16px;color:var(--neutral-superheavy);margin-bottom:16px}
+.back-link{color:var(--primary-normal);font-weight:600;text-decoration:underline}
+@media(max-width:1024px){.product-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:768px){
+  .product-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .products-header h1{font-size:22px}
+}
+@media(max-width:480px){.product-grid{grid-template-columns:repeat(2,1fr);gap:8px}}
+</style>

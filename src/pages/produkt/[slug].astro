@@ -1,0 +1,253 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import { products, getProductBySlug, getProductsByBrand } from "../../data/products";
+
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { slug: p.slug } }));
+}
+
+const { slug } = Astro.params;
+const product = getProductBySlug(slug!);
+if (!product) return Astro.redirect("/produkte");
+
+const related = getProductsByBrand(product.brand)
+  .filter((p) => p.id !== product.id)
+  .slice(0, 4);
+
+const stars = Array.from({ length: 5 }, (_, i) => i < product.rating);
+const defaultPack = product.packPrices.length > 2 ? product.packPrices[2] : product.packPrices[0];
+---
+
+<Layout title={`${product.displayName} | VapeGlobe`} description={product.description}>
+  <div class="container-large pdp">
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+      <a href="/">Start</a>
+      <span class="sep">/</span>
+      <a href="/produkte">Produkte</a>
+      <span class="sep">/</span>
+      <span>{product.displayName}</span>
+    </nav>
+
+    <div class="pdp-main">
+      <!-- Product Image -->
+      <div class="pdp-gallery">
+        <div class="pdp-img-main">
+          <img src={product.imageUrl} alt={product.displayName} width="400" height="400" />
+        </div>
+      </div>
+
+      <!-- Product Info -->
+      <div class="pdp-info">
+        <span class="pdp-brand">{product.brand}</span>
+        <h1 class="pdp-title">{product.displayName}</h1>
+
+        <div class="pdp-rating">
+          {stars.map((filled) => (
+            <svg class={`star ${filled ? "filled" : ""}`} viewBox="0 0 24 24" width="18" height="18">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="currentColor"/>
+            </svg>
+          ))}
+          <span class="rating-text">{product.reviewCount} Bewertungen</span>
+        </div>
+
+        <div class="pdp-price-block">
+          <span class="pdp-price" id="pdp-price">{defaultPack.price.toFixed(2).replace(".", ",")} €</span>
+          {product.packPrices.length > 1 && (
+            <span class="pdp-unit" id="pdp-unit">{defaultPack.unitPrice.toFixed(2).replace(".", ",")} €/St.</span>
+          )}
+        </div>
+
+        {product.packPrices.length > 1 && (
+          <div class="pdp-pack-options">
+            <span class="pack-label">Packungsgröße:</span>
+            <div class="pack-btns" id="pack-btns">
+              {product.packPrices.map((pp) => (
+                <button
+                  class:list={["pack-btn", { active: pp.packSize === defaultPack.packSize }]}
+                  data-size={pp.packSize}
+                  data-price={pp.price}
+                  data-unit={pp.unitPrice}
+                >
+                  {pp.packSize === 1 ? "Einzeln" : `${pp.packSize}-Pack`}
+                  <small>{pp.price.toFixed(2).replace(".", ",")} €</small>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div class="pdp-qty-row">
+          <div class="qty-selector">
+            <button class="qty-btn" id="qty-minus">−</button>
+            <input type="number" id="qty-input" value="1" min="1" max="99" />
+            <button class="qty-btn" id="qty-plus">+</button>
+          </div>
+          <button
+            class="pdp-add-btn"
+            id="pdp-add-btn"
+            data-id={product.id}
+            data-slug={product.slug}
+            data-name={product.displayName}
+            data-brand={product.brand}
+            data-img={product.imageUrl}
+            data-pack={defaultPack.packSize}
+            data-price={defaultPack.price}
+            data-unit={defaultPack.unitPrice}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            In den Warenkorb
+          </button>
+        </div>
+
+        <div class="pdp-usps">
+          <div class="pdp-usp"><svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg> Blitzversand mit DHL</div>
+          <div class="pdp-usp"><svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M21 16.5c0-.38-.21-.71-.53-.88l-7.9-4.44c-.36-.2-.77-.2-1.13 0l-7.9 4.44c-.33.17-.54.5-.54.88v5c0 .38.21.71.53.88l7.9 4.44c.36.2.77.2 1.13 0l7.9-4.44c.33-.17.54-.5.54-.88v-5zM12 2L2 7l10 5 10-5-10-5z"/></svg> Gratis Versand ab 29€</div>
+          <div class="pdp-usp"><svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg> Trusted Shops zertifiziert</div>
+        </div>
+
+        <div class="pdp-description">
+          <h2>Beschreibung</h2>
+          <p>{product.description}</p>
+          <table class="pdp-specs">
+            <tbody>
+              <tr><td>Marke</td><td>{product.brand}</td></tr>
+              <tr><td>Format</td><td>{product.format}</td></tr>
+              <tr><td>Geschmack</td><td>{product.flavour}</td></tr>
+              <tr><td>Typ</td><td>{product.productType}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    {related.length > 0 && (
+      <section class="pdp-related">
+        <h2>Ähnliche Produkte</h2>
+        <div class="related-grid">
+          {related.map((p) => (
+            <ProductCard product={p} />
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</Layout>
+
+<script is:inline>
+(function() {
+  const packBtns = document.querySelectorAll('#pack-btns .pack-btn');
+  const priceEl = document.getElementById('pdp-price');
+  const unitEl = document.getElementById('pdp-unit');
+  const addBtn = document.getElementById('pdp-add-btn');
+  const qtyInput = document.getElementById('qty-input');
+
+  packBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      packBtns.forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      var price = parseFloat(btn.dataset.price);
+      var unit = parseFloat(btn.dataset.unit);
+      if (priceEl) priceEl.textContent = price.toFixed(2).replace('.', ',') + ' €';
+      if (unitEl) unitEl.textContent = unit.toFixed(2).replace('.', ',') + ' €/St.';
+      if (addBtn) {
+        addBtn.dataset.pack = btn.dataset.size;
+        addBtn.dataset.price = btn.dataset.price;
+        addBtn.dataset.unit = btn.dataset.unit;
+      }
+    });
+  });
+
+  document.getElementById('qty-minus')?.addEventListener('click', function() {
+    var v = parseInt(qtyInput.value) || 1;
+    if (v > 1) qtyInput.value = v - 1;
+  });
+  document.getElementById('qty-plus')?.addEventListener('click', function() {
+    var v = parseInt(qtyInput.value) || 1;
+    if (v < 99) qtyInput.value = v + 1;
+  });
+
+  addBtn?.addEventListener('click', function() {
+    var item = {
+      productId: addBtn.dataset.id,
+      slug: addBtn.dataset.slug,
+      displayName: addBtn.dataset.name,
+      brand: addBtn.dataset.brand,
+      imageUrl: addBtn.dataset.img,
+      packSize: parseInt(addBtn.dataset.pack),
+      price: parseFloat(addBtn.dataset.price),
+      unitPrice: parseFloat(addBtn.dataset.unit),
+    };
+    var qty = parseInt(qtyInput.value) || 1;
+    var CART_KEY = 'vapeskaufen_cart';
+    var cart = [];
+    try { var raw = localStorage.getItem(CART_KEY); cart = raw ? JSON.parse(raw) : []; } catch(e) {}
+    var key = item.productId + '-' + item.packSize;
+    var existing = cart.find(function(c) { return c.productId + '-' + c.packSize === key; });
+    if (existing) { existing.quantity += qty; } else { cart.push(Object.assign({}, item, { quantity: qty })); }
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    window.dispatchEvent(new CustomEvent('cart-updated', { detail: cart }));
+    var orig = addBtn.innerHTML;
+    addBtn.innerHTML = '✓ Hinzugefügt';
+    addBtn.style.background = '#4c7f4c';
+    setTimeout(function() { addBtn.innerHTML = orig; addBtn.style.background = ''; }, 1200);
+  });
+})();
+</script>
+
+<style>
+.pdp{padding:24px 16px 64px}
+.breadcrumb{font-size:13px;color:var(--neutral-superheavy);margin-bottom:24px;display:flex;flex-wrap:wrap;gap:6px}
+.breadcrumb a{color:var(--primary-normal)}
+.breadcrumb a:hover{text-decoration:underline}
+.sep{color:var(--neutral-heavy)}
+.pdp-main{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-bottom:48px}
+.pdp-gallery{position:sticky;top:100px;align-self:start}
+.pdp-img-main{background:var(--neutral-light);border-radius:var(--radius-lg);border:1px solid var(--neutral-normal);display:flex;align-items:center;justify-content:center;padding:32px;aspect-ratio:1}
+.pdp-img-main img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.pdp-brand{font-size:13px;font-weight:600;color:var(--primary-normal);text-transform:uppercase;letter-spacing:.3px}
+.pdp-title{font-size:26px;font-weight:700;color:var(--neutral-black);line-height:1.25;margin:8px 0 12px}
+.pdp-rating{display:flex;align-items:center;gap:2px;margin-bottom:16px}
+.star{color:var(--neutral-semi)}
+.star.filled{color:var(--primary-semi)}
+.rating-text{font-size:13px;color:var(--neutral-superheavy);margin-left:8px}
+.pdp-price-block{display:flex;align-items:baseline;gap:10px;margin-bottom:20px}
+.pdp-price{font-size:28px;font-weight:800;color:var(--neutral-black)}
+.pdp-unit{font-size:14px;color:var(--neutral-superheavy)}
+.pdp-pack-options{margin-bottom:20px}
+.pack-label{font-size:13px;font-weight:600;color:var(--neutral-superheavy);display:block;margin-bottom:8px}
+.pack-btns{display:flex;flex-wrap:wrap;gap:8px}
+.pack-btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 16px;border:2px solid var(--neutral-semi);border-radius:var(--radius-lg);background:#fff;font-weight:600;font-size:13px;color:var(--neutral-black);cursor:pointer;transition:border-color .15s}
+.pack-btn small{font-size:11px;color:var(--neutral-superheavy);font-weight:400}
+.pack-btn.active{border-color:var(--green);background:rgba(76,127,76,.05)}
+.pack-btn:hover{border-color:var(--primary-light)}
+.pdp-qty-row{display:flex;gap:12px;margin-bottom:24px}
+.qty-selector{display:flex;align-items:center;border:1px solid var(--neutral-semi);border-radius:var(--radius-lg);overflow:hidden}
+.qty-btn{width:40px;height:44px;display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--neutral-superheavy);background:var(--neutral-medium);cursor:pointer;border:none}
+.qty-btn:hover{background:var(--neutral-semi)}
+#qty-input{width:48px;height:44px;text-align:center;border:none;font-size:15px;font-weight:600;-moz-appearance:textfield}
+#qty-input::-webkit-inner-spin-button,#qty-input::-webkit-outer-spin-button{-webkit-appearance:none}
+.pdp-add-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 24px;background:var(--primary-semi);color:#fff;font-weight:700;font-size:15px;border-radius:var(--radius-lg);border:none;cursor:pointer;transition:background .15s}
+.pdp-add-btn:hover{background:var(--primary-normal)}
+.pdp-usps{display:flex;flex-direction:column;gap:8px;margin-bottom:24px;padding:16px;background:var(--bg-contrast);border-radius:var(--radius-lg)}
+.pdp-usp{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--neutral-superheavy)}
+.pdp-usp svg{color:var(--green);flex-shrink:0}
+.pdp-description{border-top:1px solid var(--neutral-normal);padding-top:24px}
+.pdp-description h2{font-size:18px;font-weight:700;margin-bottom:12px}
+.pdp-description p{font-size:14px;line-height:1.7;color:var(--neutral-superheavy);margin-bottom:16px}
+.pdp-specs{width:100%;border-collapse:collapse}
+.pdp-specs td{padding:8px 0;font-size:13px;border-bottom:1px solid var(--neutral-normal)}
+.pdp-specs td:first-child{font-weight:600;color:var(--neutral-superheavy);width:120px}
+.pdp-related{margin-top:48px}
+.pdp-related h2{font-size:24px;font-weight:700;margin-bottom:20px}
+.related-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:1024px){.related-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:768px){
+  .pdp-main{grid-template-columns:1fr;gap:24px}
+  .pdp-gallery{position:static}
+  .pdp-title{font-size:22px}
+  .pdp-price{font-size:24px}
+  .related-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+}
+</style>

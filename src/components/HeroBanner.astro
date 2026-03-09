@@ -1,0 +1,42 @@
+---
+interface Props {
+  title: string;
+  subtitle?: string;
+}
+const { title, subtitle } = Astro.props;
+---
+
+<div class="hero-banner">
+  <div class="hero-slide" style="background:linear-gradient(135deg,#0d2137 0%,#1a4a7a 50%,#265488 100%)">
+    <div class="hero-content">
+      <h2 class="hero-title">{title}</h2>
+      {subtitle && <p class="hero-subtitle">{subtitle}</p>}
+      <a href="/produkte" class="hero-btn">Jetzt kaufen</a>
+    </div>
+    <div class="hero-decoration">
+      <div class="hero-circle c1"></div>
+      <div class="hero-circle c2"></div>
+      <div class="hero-circle c3"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+.hero-banner{border-radius:var(--radius-lg);overflow:hidden;margin-bottom:24px}
+.hero-slide{position:relative;padding:48px 40px;min-height:280px;display:flex;align-items:center;overflow:hidden}
+.hero-content{position:relative;z-index:2;max-width:500px}
+.hero-title{font-size:32px;font-weight:800;color:#fff;line-height:1.2;margin-bottom:12px}
+.hero-subtitle{font-size:16px;color:rgba(255,255,255,.85);margin-bottom:20px}
+.hero-btn{display:inline-block;background:#fff;color:var(--primary-heavy);padding:12px 28px;border-radius:var(--radius-lg);font-weight:700;font-size:14px;transition:transform .15s,box-shadow .15s}
+.hero-btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.hero-decoration{position:absolute;right:-40px;top:50%;transform:translateY(-50%)}
+.hero-circle{border-radius:50%;position:absolute;opacity:.08;background:#fff}
+.c1{width:320px;height:320px;right:0;top:-160px}
+.c2{width:200px;height:200px;right:80px;top:-20px}
+.c3{width:140px;height:140px;right:180px;top:40px}
+@media(max-width:768px){
+  .hero-slide{padding:32px 24px;min-height:200px}
+  .hero-title{font-size:24px}
+  .hero-subtitle{font-size:14px}
+}
+</style>

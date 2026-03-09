@@ -1,0 +1,39 @@
+---
+const faqs = [
+  { q: "Was genau ist eine Vape?", a: `Eine Vape (Kurzform für "Vaporizer") ist ein elektronisches Gerät, das Flüssigkeit (E-Liquid) – meist mit Nikotin und Aroma – erhitzt und als Dampf inhaliert wird. Sie wird von vielen erwachsenen Nutzer:innen als tabakfreie Option genutzt.` },
+  { q: "Wie unterscheiden sich Vapes von herkömmlichen Zigaretten?", a: "Vapes unterscheiden sich von herkömmlichen Zigaretten, indem sie keinen Tabak enthalten und Dampf statt Rauch erzeugen. Viele Nutzer:innen schätzen dies als geruchsärmere Alternative." },
+  { q: "Kann man in Deutschland Vapes kaufen?", a: "Ja, man kann in Deutschland Vapes kaufen. Nach den aktuellen gesetzlichen Vorgaben sind in Deutschland Vapes mit einer maximalen Nikotinkonzentration von 20 mg/ml und einer maximalen Kapazität von 2 ml E-Liquid erlaubt." },
+  { q: "Wie viel kostet eine Vape?", a: "Wie viel eine Vape kostet, kommt auf viele Faktoren, zum Beispiel das Modell, aber auch den Verkäufer an. Die günstigen Preise bei VapeGlobe variieren je nach Vape-Format, Marke und Packungsgröße." },
+  { q: "Können Vapes ablaufen?", a: "Ja, Vapes können ablaufen. Die Haltbarkeit hängt vom enthaltenen Liquid ab, das in der Regel ein Mindesthaltbarkeitsdatum besitzt; nach Ablauf können Geschmack und Leistung nachlassen." },
+];
+---
+
+<div class="faq-section">
+  <h2 class="faq-heading">Häufige Fragen zu Vapes (FAQ)</h2>
+  <div class="faq-list">
+    {faqs.map((faq) => (
+      <details class="faq-item">
+        <summary class="faq-question">
+          <h3>{faq.q}</h3>
+          <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="faq-answer">
+          <p>{faq.a}</p>
+        </div>
+      </details>
+    ))}
+  </div>
+</div>
+
+<style>
+.faq-section{margin:48px 0}
+.faq-heading{font-size:28px;font-weight:700;color:var(--neutral-black);margin-bottom:24px}
+.faq-list{display:flex;flex-direction:column;gap:8px}
+.faq-item{border:1px solid var(--neutral-semi);border-radius:var(--radius-lg);overflow:hidden}
+.faq-question{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;cursor:pointer;list-style:none}
+.faq-question::-webkit-details-marker{display:none}
+.faq-question h3{font-size:15px;font-weight:600;color:var(--neutral-black);margin:0}
+.faq-chevron{flex-shrink:0;color:var(--neutral-superheavy);transition:transform .2s}
+.faq-item[open] .faq-chevron{transform:rotate(180deg)}
+.faq-answer{padding:0 20px 16px;font-size:14px;line-height:1.7;color:var(--neutral-superheavy)}
+</style>
